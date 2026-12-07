@@ -52,14 +52,14 @@ const CASE_DATA = {
       story:
         "Auf dem Anrufbeantworter der Zentrale ging eine verschlüsselte Sprachnachricht aus Frankreich ein. Hör genau hin und notiere dir alle Orts- und Zeitangaben für die Karte.",
       audio: {
-        src: "./assets/audio/test.mp3",
-        tapeLabel: "TAPE-02 · ANRUFBEANTWORTER",
-        subLabel: "Eingang: 21:47 Uhr · Paris",
-        missingError:
-          "Tonband konnte nicht geladen werden. Prüfe, ob die Datei unter „./assets/audio/test.mp3“ vorhanden ist.",
-        playbackError:
-          "Die Wiedergabe wurde vom Browser blockiert. Tippe erneut auf Play, um das Band zu starten.",
-      },
+      src: "./assets/audio/anrufbeantworter.mp3",
+      tapeLabel: "TAPE-02 · ANRUFBEANTWORTER",
+      subLabel: "Eingang: 21:47 Uhr · Paris",
+      missingError:
+        "Tonband konnte nicht geladen werden. Prüfe, ob die Datei unter „./assets/audio/anrufbeantworter.mp3“ vorhanden ist.",
+      playbackError:
+        "Die Wiedergabe wurde vom Browser blockiert. Tippe erneut auf Play, um das Band zu starten.",
+},
       continueButtonText: "Hinweise notiert – weiter zur Paris-Karte",
       hints: {
         bob: "Achte beim Zuhören nicht nur auf die bekannten Sehenswürdigkeiten, sondern vor allem auf Himmelsrichtungen und Flussufer.",
