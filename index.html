@@ -1,1 +1,228 @@
-<h1>Fallakte Paris – bereit</h1>
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Die drei ??? – Fallakte Paris</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="header-top">
+          <span class="case-badge" id="case-number-badge">AKTE #1604</span>
+          <span class="three-q-marks" aria-hidden="true">
+            <span class="q-white">?</span><span class="q-blue">?</span
+            ><span class="q-red">?</span>
+          </span>
+        </div>
+        <h1 id="case-title">Die drei ??? – Akte Paris</h1>
+        <p class="subtitle" id="case-subtitle">Sonderermittlung · Vertraulich</p>
+      </header>
+
+      <!-- Fortschritts-Navigation (erst nach Login sichtbar) -->
+      <nav id="stepper" class="stepper" aria-label="Ermittlungsfortschritt" hidden>
+        <button type="button" class="step-btn" data-step="1"></button>
+        <button type="button" class="step-btn" data-step="2"></button>
+        <button type="button" class="step-btn" data-step="3"></button>
+      </nav>
+
+      <main class="app-main">
+        <!-- VIEW: LOGIN -->
+        <section id="view-login" class="card view">
+          <h2 id="login-title"></h2>
+          <p id="login-intro" class="story-text"></p>
+
+          <form id="login-form" class="code-form" novalidate>
+            <label for="login-input" class="field-label">Akten-Nummer</label>
+            <input
+              id="login-input"
+              class="code-input"
+              type="text"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <p id="login-feedback" class="feedback-msg" role="alert" hidden></p>
+            <button type="submit" id="login-submit" class="btn btn-primary"></button>
+          </form>
+        </section>
+
+        <!-- VIEW: STATION 1 -->
+        <section id="view-station1" class="card view" hidden>
+          <span class="station-tag">Ermittlungsschritt 01</span>
+          <h2 id="s1-title"></h2>
+          <p id="s1-story" class="story-text"></p>
+
+          <div id="s1-solved-banner" class="solved-banner" hidden>
+            <p id="s1-solved-text"></p>
+            <button type="button" id="s1-goto-s2-btn" class="btn btn-secondary">
+              Weiter zu Station 2 →
+            </button>
+          </div>
+
+          <form id="s1-form" class="code-form" novalidate>
+            <label for="s1-input" id="s1-input-label" class="field-label"></label>
+            <input
+              id="s1-input"
+              class="code-input"
+              type="text"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <p id="s1-feedback" class="feedback-msg" role="alert" hidden></p>
+            <button type="submit" id="s1-submit" class="btn btn-primary"></button>
+          </form>
+
+          <!-- Wiederverwendbarer Tipp-Container -->
+          <div id="s1-hints" class="hints-mount"></div>
+        </section>
+
+        <!-- VIEW: STATION 2 -->
+        <section id="view-station2" class="card view" hidden>
+          <span class="station-tag">Ermittlungsschritt 02</span>
+          <h2 id="s2-title"></h2>
+          <p id="s2-story" class="story-text"></p>
+
+          <!-- Mount-Punkt für den Retro-Kassetten-Player -->
+          <div id="s2-audio-mount" class="audio-mount"></div>
+
+          <button type="button" id="s2-continue-btn" class="btn btn-primary btn-full">
+            Hinweise notiert – weiter zur Paris-Karte
+          </button>
+
+          <!-- Wiederverwendbarer Tipp-Container -->
+          <div id="s2-hints" class="hints-mount"></div>
+        </section>
+
+        <!-- VIEW: STATION 3 -->
+        <section id="view-station3" class="card view" hidden>
+          <span class="station-tag">Ermittlungsschritt 03</span>
+          <h2 id="s3-title"></h2>
+          <p id="s3-story" class="story-text"></p>
+
+          <!-- Wieder aufklappbarer Anrufbeantworter -->
+          <div class="audio-drawer-box">
+            <button
+              type="button"
+              id="s3-audio-toggle"
+              class="audio-drawer-toggle"
+              aria-expanded="false"
+              aria-controls="s3-audio-drawer"
+            >
+              <span class="drawer-title">
+                <span class="drawer-icon" aria-hidden="true">📼</span>
+                <span id="s3-audio-toggle-label">Anrufbeantworter erneut anhören</span>
+              </span>
+              <span class="drawer-right">
+                <span id="s3-playing-pill" class="playing-pill" hidden>Spielt …</span>
+                <span class="drawer-chevron" aria-hidden="true">▾</span>
+              </span>
+            </button>
+            <div id="s3-audio-drawer" class="audio-drawer-content" hidden>
+              <div id="s3-audio-mount" class="audio-mount"></div>
+            </div>
+          </div>
+
+          <div class="placeholder-box">
+            <p id="s3-placeholder-text"></p>
+          </div>
+
+          <!-- Wiederverwendbarer Tipp-Container (auch für Station 3 direkt aktiv) -->
+          <div id="s3-hints" class="hints-mount"></div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <button type="button" id="reset-btn" class="btn-link">
+          Spielstand zurücksetzen
+        </button>
+      </footer>
+    </div>
+
+    <!-- Festes HTML5-Audio-Element (bleibt im DOM für iOS-Safari-Stabilität) -->
+    <audio id="station2-audio" preload="metadata" playsinline></audio>
+
+    <!-- Parkplatz für das wiederverwendbare Retro-Deck -->
+    <div id="audio-deck-parking" hidden>
+      <div id="retro-deck" class="retro-deck" data-state="idle">
+        <div class="deck-header">
+          <div class="deck-led-group">
+            <span class="deck-led" aria-hidden="true"></span>
+            <span id="deck-status-text" class="deck-status-text">BEREIT</span>
+          </div>
+          <span id="deck-tape-label" class="deck-tape-label">TAPE-02</span>
+        </div>
+
+        <!-- Kassettenfenster mit zwei rotierenden Spulen -->
+        <div class="cassette-window" aria-hidden="true">
+          <div class="cassette-label-strip">
+            <span id="deck-sub-label">Eingang: 21:47 Uhr · Paris</span>
+          </div>
+          <div class="cassette-reels">
+            <div class="reel reel-left">
+              <div class="reel-hub">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+            <div class="tape-bridge"></div>
+            <div class="reel reel-right">
+              <div class="reel-hub">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fehleranzeige bei fehlender/defekter Datei -->
+        <div id="audio-error-box" class="audio-error-box" role="alert" hidden></div>
+
+        <!-- Zeit-Display + Scrubber -->
+        <div class="deck-timeline">
+          <div class="deck-time-display">
+            <span id="audio-current-time">00:00</span>
+            <span class="time-divider">/</span>
+            <span id="audio-duration">00:00</span>
+          </div>
+          <input
+            type="range"
+            id="audio-scrubber"
+            class="deck-scrubber"
+            min="0"
+            max="100"
+            value="0"
+            step="0.1"
+            aria-label="Wiedergabeposition"
+          />
+        </div>
+
+        <!-- Taktile Bedienelemente -->
+        <div class="deck-controls">
+          <button
+            type="button"
+            id="audio-rewind-btn"
+            class="deck-btn deck-btn-small"
+            aria-label="10 Sekunden zurückspulen"
+            title="10 Sekunden zurück"
+          >
+            ↺ 10s
+          </button>
+
+          <button
+            type="button"
+            id="audio-play-btn"
+            class="deck-btn deck-btn-play"
+            aria-label="Abspielen"
+          >
+            <span id="audio-play-icon" class="play-icon" aria-hidden="true">▶</span>
+            <span id="audio-play-label">Abspielen</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./caseData.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
