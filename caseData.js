@@ -107,7 +107,11 @@ const CASE_DATA = {
         justus:
           "Konzentriere dich direkt auf das Ufer gegenüber von Notre-Dame – dort liegt die gesuchte Adresse nur wenige Schritte vom Quai entfernt.",
       },
-    finale: {
+    },
+  },
+
+  finale: {
+   
     step: 4,
     navLabel: "4. Finale",
     statusBadge: "STATUS: EINSATZQUARTIER BESTÄTIGT",
@@ -143,6 +147,5 @@ const CASE_DATA = {
       mapsUrl:
         "https://www.google.com/maps/search/?api=1&query=Hotel+les+Degres+de+Notre+Dame+Paris",
     },
-  },},
   },
 };
