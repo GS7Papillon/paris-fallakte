@@ -175,7 +175,7 @@
     finaleHotelDistrict: document.getElementById("finale-hotel-district"),
     finaleHotelAddress: document.getElementById("finale-hotel-address"),
     finaleMapLink: document.getElementById("finale-map-link"),
-    finaleHotelNote: document.getElementById("finale-hotel-note"),,
+    finaleHotelNote: document.getElementById("finale-hotel-note"),
     s3Hints: document.getElementById("s3-hints"),
 
     // Retro Audio Deck
