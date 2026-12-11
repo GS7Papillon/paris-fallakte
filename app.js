@@ -72,8 +72,8 @@
       const parsed = JSON.parse(raw);
       return {
         authenticated: Boolean(parsed.authenticated),
-        unlockedStep: Math.max(1, Math.min(3, Number(parsed.unlockedStep) || 1)),
-        currentStep: Math.max(1, Math.min(3, Number(parsed.currentStep) || 1)),
+        unlockedStep: Math.max(1, Math.min(4, Number(parsed.unlockedStep) || 1)),
+        currentStep: Math.max(1, Math.min(4, Number(parsed.currentStep) || 1)),
         solved: {
           ...DEFAULT_STATE.solved,
           ...(parsed.solved || {}),
@@ -117,6 +117,7 @@
       station1: document.getElementById("view-station1"),
       station2: document.getElementById("view-station2"),
       station3: document.getElementById("view-station3"),
+      finale: document.getElementById("view-finale"),
     },
 
     // Login
@@ -155,7 +156,26 @@
     s3PlayingPill: document.getElementById("s3-playing-pill"),
     s3AudioDrawer: document.getElementById("s3-audio-drawer"),
     s3AudioMount: document.getElementById("s3-audio-mount"),
-    s3PlaceholderText: document.getElementById("s3-placeholder-text"),
+    s3MapEl: document.getElementById("paris-map"),
+    s3MapCoords: document.getElementById("s3-map-coords"),
+    s3MapResetBtn: document.getElementById("s3-map-reset-btn"),
+    s3MapInstruction: document.getElementById("s3-map-instruction"),
+    s3MapFeedback: document.getElementById("s3-map-feedback"),
+    s3SolvedBanner: document.getElementById("s3-solved-banner"),
+    s3SolvedText: document.getElementById("s3-solved-text"),
+    s3GotoFinaleBtn: document.getElementById("s3-goto-finale-btn"),
+    s3CheckPinBtn: document.getElementById("s3-check-pin-btn"),
+
+    // Finale
+    finaleStatusBadge: document.getElementById("finale-status-badge"),
+    finaleTitle: document.getElementById("finale-title"),
+    finaleMessages: document.getElementById("finale-messages"),
+    finaleHotelName: document.getElementById("finale-hotel-name"),
+    finaleHotelDates: document.getElementById("finale-hotel-dates"),
+    finaleHotelDistrict: document.getElementById("finale-hotel-district"),
+    finaleHotelAddress: document.getElementById("finale-hotel-address"),
+    finaleMapLink: document.getElementById("finale-map-link"),
+    finaleHotelNote: document.getElementById("finale-hotel-note"),,
     s3Hints: document.getElementById("s3-hints"),
 
     // Retro Audio Deck
@@ -454,7 +474,246 @@
 
     return { init, mountInto, stopAndReset };
   })();
+// =========================================================
+  // 4. INTERAKTIVE PARIS-KARTE & ZIELPRÜFUNG (STATION 3)
+  // =========================================================
 
+  const mapController = (() => {
+    const cfg = CASE_DATA.stations.station3.map;
+    let map = null;
+    let guessMarker = null;
+    let targetMarker = null;
+    let targetCircle = null;
+    let selectedLatLng = null;
+
+    function createPinIcon(variant) {
+      return L.divIcon({
+        className: "",
+        html: `<div class="detective-pin detective-pin-${variant}"></div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 24],
+        popupAnchor: [0, -24],
+      });
+    }
+
+    function haversineDistanceMeters(lat1, lng1, lat2, lng2) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371000;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function getCardinalDirection(fromLat, fromLng, toLat, toLng) {
+      const dLat = toLat - fromLat;
+      const dLng = (toLng - fromLng) * Math.cos((fromLat * Math.PI) / 180);
+      const angle = ((Math.atan2(dLng, dLat) * 180) / Math.PI + 360) % 360;
+      const directions = [
+        "Norden",
+        "Nordosten",
+        "Osten",
+        "Südosten",
+        "Süden",
+        "Südwesten",
+        "Westen",
+        "Nordwesten",
+      ];
+      return directions[Math.round(angle / 45) % 8];
+    }
+
+    function setMapFeedback(temp, text) {
+      dom.s3MapFeedback.dataset.temp = temp;
+      dom.s3MapFeedback.textContent = text;
+      dom.s3MapFeedback.hidden = false;
+    }
+
+    function clearMapFeedback() {
+      dom.s3MapFeedback.hidden = true;
+      dom.s3MapFeedback.textContent = "";
+      delete dom.s3MapFeedback.dataset.temp;
+    }
+
+    function updateCoordsLabel(latLng) {
+      if (!latLng) {
+        dom.s3MapCoords.textContent = "Keine Markierung gesetzt";
+        return;
+      }
+      dom.s3MapCoords.textContent = `${latLng.lat.toFixed(4)}° N, ${latLng.lng.toFixed(4)}° E`;
+    }
+
+    function placeGuessPin(latLng) {
+      if (!map || state.solved.station3) return;
+      selectedLatLng = { lat: latLng.lat, lng: latLng.lng };
+
+      if (!guessMarker) {
+        guessMarker = L.marker([latLng.lat, latLng.lng], {
+          icon: createPinIcon("guess"),
+        }).addTo(map);
+      } else {
+        guessMarker.setLatLng([latLng.lat, latLng.lng]);
+      }
+
+      updateCoordsLabel(selectedLatLng);
+      clearMapFeedback();
+      dom.s3CheckPinBtn.disabled = false;
+    }
+
+    function showTargetOnMap() {
+      if (!map) return;
+
+      if (guessMarker) {
+        map.removeLayer(guessMarker);
+        guessMarker = null;
+      }
+
+      const { lat, lng, label, radiusMeters } = cfg.target;
+
+      if (!targetCircle) {
+        targetCircle = L.circle([lat, lng], {
+          radius: radiusMeters,
+          color: "#34b37a",
+          fillColor: "#34b37a",
+          fillOpacity: 0.16,
+          weight: 2,
+          dashArray: "6 6",
+        }).addTo(map);
+      }
+
+      if (!targetMarker) {
+        targetMarker = L.marker([lat, lng], {
+          icon: createPinIcon("target"),
+        })
+          .addTo(map)
+          .bindPopup(`<strong>${label}</strong><br>5. Arrondissement · Quartier Latin`);
+      }
+
+      updateCoordsLabel({ lat, lng });
+      map.setView([lat, lng], 16, { animate: true });
+      targetMarker.openPopup();
+    }
+
+    function ensureInitialized() {
+      if (typeof L === "undefined") {
+        setMapFeedback(
+          "error",
+          "Die Karte konnte nicht geladen werden. Prüfe deine Internetverbindung und lade die Seite neu."
+        );
+        dom.s3CheckPinBtn.disabled = true;
+        return;
+      }
+
+      if (!map) {
+        map = L.map(dom.s3MapEl, {
+          center: cfg.initialCenter,
+          zoom: cfg.initialZoom,
+          minZoom: 11,
+          maxZoom: 18,
+          zoomControl: true,
+        });
+
+        L.tileLayer(
+          "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+          {
+            attribution:
+              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; CARTO',
+            subdomains: "abcd",
+            maxZoom: 19,
+          }
+        ).addTo(map);
+
+        map.on("click", (event) => {
+          placeGuessPin(event.latlng);
+        });
+      }
+
+      setTimeout(() => {
+        if (!map) return;
+        map.invalidateSize();
+        if (state.solved.station3) {
+          showTargetOnMap();
+        }
+      }, 120);
+    }
+
+    function checkCurrentPin() {
+      if (!selectedLatLng || state.solved.station3) return;
+
+      const { lat, lng, radiusMeters } = cfg.target;
+      const distance = haversineDistanceMeters(
+        selectedLatLng.lat,
+        selectedLatLng.lng,
+        lat,
+        lng
+      );
+
+      if (distance <= radiusMeters) {
+        clearMapFeedback();
+        state.solved.station3 = true;
+        state.unlockedStep = Math.max(state.unlockedStep, 4);
+        saveState();
+        renderView();
+        return;
+      }
+
+      const direction = getCardinalDirection(
+        selectedLatLng.lat,
+        selectedLatLng.lng,
+        lat,
+        lng
+      );
+
+      if (distance <= cfg.feedback.hotMaxMeters) {
+        setMapFeedback(
+          "hot",
+          cfg.feedback.hotMessage.replace("{direction}", direction)
+        );
+      } else if (distance <= cfg.feedback.warmMaxMeters) {
+        setMapFeedback(
+          "warm",
+          cfg.feedback.warmMessage.replace("{direction}", direction)
+        );
+      } else {
+        setMapFeedback(
+          "cold",
+          cfg.feedback.coldMessage.replace("{direction}", direction)
+        );
+      }
+    }
+
+    function resetView() {
+      if (!map) return;
+      map.setView(cfg.initialCenter, cfg.initialZoom, { animate: true });
+    }
+
+    function resetProgress() {
+      selectedLatLng = null;
+      if (map) {
+        if (guessMarker) {
+          map.removeLayer(guessMarker);
+          guessMarker = null;
+        }
+        if (targetMarker) {
+          map.removeLayer(targetMarker);
+          targetMarker = null;
+        }
+        if (targetCircle) {
+          map.removeLayer(targetCircle);
+          targetCircle = null;
+        }
+        map.setView(cfg.initialCenter, cfg.initialZoom);
+      }
+      updateCoordsLabel(null);
+      clearMapFeedback();
+      dom.s3CheckPinBtn.disabled = true;
+      dom.s3CheckPinBtn.hidden = false;
+      dom.s3SolvedBanner.hidden = true;
+    }
+
+    return { ensureInitialized, checkCurrentPin, resetView, resetProgress };
+  })();
   // =========================================================
   // RENDERING & NAVIGATION
   // =========================================================
@@ -468,6 +727,7 @@
     dom.stepButtons[0].textContent = CASE_DATA.stations.station1.navLabel;
     dom.stepButtons[1].textContent = CASE_DATA.stations.station2.navLabel;
     dom.stepButtons[2].textContent = CASE_DATA.stations.station3.navLabel;
+    dom.stepButtons[3].textContent = CASE_DATA.finale.navLabel;
 
     // Login
     dom.loginTitle.textContent = CASE_DATA.login.title;
@@ -495,7 +755,38 @@
     dom.s3Title.textContent = s3.title;
     dom.s3Story.textContent = s3.story;
     dom.s3AudioToggleLabel.textContent = s3.reopenAudioLabel;
-    dom.s3PlaceholderText.textContent = s3.placeholderText;
+    dom.s3MapInstruction.textContent = s3.mapInstruction;
+    dom.s3CheckPinBtn.textContent = s3.checkButtonText;
+    dom.s3SolvedText.textContent = s3.solvedMessage;
+    dom.s3GotoFinaleBtn.textContent = s3.gotoFinaleButtonText;
+
+    // Finale befüllen
+    const fin = CASE_DATA.finale;
+    dom.finaleStatusBadge.textContent = fin.statusBadge;
+    dom.finaleTitle.textContent = fin.title;
+    dom.finaleHotelName.textContent = fin.hotel.name;
+    dom.finaleHotelDates.textContent = fin.hotel.dates;
+    dom.finaleHotelDistrict.textContent = fin.hotel.district;
+    dom.finaleHotelAddress.textContent = fin.hotel.address;
+    dom.finaleMapLink.href = fin.hotel.mapsUrl;
+    dom.finaleHotelNote.textContent = fin.hotel.note;
+
+    dom.finaleMessages.innerHTML = "";
+    fin.messages.forEach((entry) => {
+      const box = document.createElement("div");
+      box.className = `finale-quote finale-quote-${entry.role}`;
+
+      const speaker = document.createElement("div");
+      speaker.className = "finale-speaker";
+      speaker.textContent = entry.speaker;
+
+      const text = document.createElement("p");
+      text.textContent = entry.text;
+
+      box.appendChild(speaker);
+      box.appendChild(text);
+      dom.finaleMessages.appendChild(box);
+    });
   }
 
   function renderView() {
@@ -532,7 +823,13 @@
     } else if (state.currentStep === 3) {
       dom.views.station3.hidden = false;
       audioController.mountInto(dom.s3AudioMount);
+      dom.s3SolvedBanner.hidden = !state.solved.station3;
+      dom.s3CheckPinBtn.hidden = state.solved.station3;
       renderHintSystem("station3", dom.s3Hints);
+      mapController.ensureInitialized();
+    } else if (state.currentStep === 4) {
+      dom.views.finale.hidden = false;
+    }
     }
   }
 
@@ -615,7 +912,18 @@
       dom.s3AudioToggle.setAttribute("aria-expanded", String(!isExpanded));
       dom.s3AudioDrawer.hidden = isExpanded;
     });
+    // Station 3: Karten-Buttons
+    dom.s3MapResetBtn.addEventListener("click", () => {
+      mapController.resetView();
+    });
 
+    dom.s3CheckPinBtn.addEventListener("click", () => {
+      mapController.checkCurrentPin();
+    });
+
+    dom.s3GotoFinaleBtn.addEventListener("click", () => {
+      goToStep(4);
+    });
     // Stepper-Navigation
     dom.stepButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -632,6 +940,8 @@
       localStorage.removeItem(STORAGE_KEY);
       state = structuredCloneFallback(DEFAULT_STATE);
       audioController.stopAndReset();
+      mapController.resetProgress();
+      mapController.resetProgress();
       dom.loginInput.value = "";
       dom.s1Input.value = "";
       clearInputError(dom.loginInput, dom.loginFeedback);

@@ -76,13 +76,73 @@ const CASE_DATA = {
       story:
         "Kombiniere die Hinweise aus der Sprachnachricht mit der Karte von Paris, um den genauen Treffpunkt ausfindig zu machen.",
       reopenAudioLabel: "Anrufbeantworter erneut anhören",
-      placeholderText:
-        "Platzhalter für Slot 3: Hier folgt die interaktive Paris-Karte inkl. Koordinaten- und Zielprüfung.",
+      mapInstruction:
+        "Tippe auf die Karte, um eine Markierung zu setzen. Danach auf „Standort prüfen“ tippen.",
+      checkButtonText: "Standort prüfen",
+      solvedMessage:
+        "Volltreffer! Du hast das geheime Einsatzquartier im Quartier Latin aufgespürt.",
+      gotoFinaleButtonText: "Einsatzquartier enthüllen →",
+      map: {
+        initialCenter: [48.8566, 2.3522],
+        initialZoom: 12,
+        target: {
+          lat: 48.8509,
+          lng: 2.3509,
+          label: "Hôtel les Degrés de Notre Dame",
+          radiusMeters: 380,
+        },
+        feedback: {
+          hotMaxMeters: 900,
+          warmMaxMeters: 2400,
+          hotMessage:
+            "Ganz heiß! Du bist schon im richtigen Viertel. Verschiebe deine Markierung noch etwas weiter Richtung {direction}.",
+          warmMessage:
+            "Wärmer – du näherst dich dem gesuchten Sektor. Suche noch ein Stück weiter Richtung {direction}.",
+          coldMessage:
+            "Kalt – das ist noch das falsche Viertel. Hör dir das Tonband notfalls erneut an und suche weiter Richtung {direction}.",
+        },
+      },
       hints: {
         bob: "Vergleiche deine Notizen aus dem Anrufbeantworter mit den Brücken rund um die Île de la Cité.",
         justus:
           "Konzentriere dich direkt auf das Ufer gegenüber von Notre-Dame – dort liegt die gesuchte Adresse nur wenige Schritte vom Quai entfernt.",
       },
+    finale: {
+    step: 4,
+    navLabel: "4. Finale",
+    statusBadge: "STATUS: EINSATZQUARTIER BESTÄTIGT",
+    title: "Einsatzquartier entschlüsselt!",
+    messages: [
+      {
+        speaker: "Justus Jonas",
+        role: "justus",
+        text: "Brillant kombiniert! Genau dort befindet sich dein geheimes Einsatzquartier im Herzen des Quartier Latin. Selbst das schlaueste Phantom hätte diese Verschlüsselung nicht schneller knacken können.",
+      },
+      {
+        speaker: "Peter Shaw",
+        role: "peter",
+        text: "Puh, mir fällt ein riesiger Stein vom Herzen! Ich habe gerade in die Unterlagen geschaut: Zum Glück musst du nicht in Madame Moreaus unheimlichem Salon übernachten, sondern in einem richtig gemütlichen Pariser Hotel – ganz ohne umgehängte Gemälde und Geisterstunde.",
+      },
+      {
+        speaker: "Bob Andrews",
+        role: "bob",
+        text: "Die Lage ist strategisch unschlagbar: Direkt vor der Tür warten die Seine, das Quartier Latin und unzählige kleine Cafés für eure Stärkung zwischen den Ermittlungen.",
+      },
+      {
+        speaker: "Die drei ???",
+        role: "all",
+        text: "Deine Buchung vom 16. bis 18. April 2027 steht fest. Mach dich bereit für das Hôtel les Degrés de Notre Dame – frohe Weihnachten und schon jetzt eine unvergessliche Reise nach Paris!",
+      },
+    ],
+    hotel: {
+      name: "Hôtel les Degrés de Notre Dame",
+      dates: "16. – 18. April 2027",
+      district: "5. Arrondissement · Quartier Latin",
+      address: "10 Rue des Grands Degrés, 75005 Paris",
+      note: "Platzhalter für Slot 4: Hier folgen später eure Hotel-Fotos.",
+      mapsUrl:
+        "https://www.google.com/maps/search/?api=1&query=Hotel+les+Degres+de+Notre+Dame+Paris",
     },
+  },},
   },
 };
