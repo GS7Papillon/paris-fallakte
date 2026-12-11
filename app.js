@@ -830,7 +830,7 @@
     } else if (state.currentStep === 4) {
       dom.views.finale.hidden = false;
     }
-    }
+    
   }
 
   function goToStep(step) {
