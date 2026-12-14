@@ -106,6 +106,7 @@
 
   const dom = {
     caseTitle: document.getElementById("case-title"),
+    finaleGallery: document.getElementById("finale-gallery"),
     caseSubtitle: document.getElementById("case-subtitle"),
     caseBadge: document.getElementById("case-number-badge"),
 
@@ -766,6 +767,43 @@
     dom.finaleHotelAddress.textContent = fin.hotel.address;
     dom.finaleMapLink.href = fin.hotel.mapsUrl;
     dom.finaleHotelNote.textContent = fin.hotel.note;
+    dom.finaleHotelNote.hidden = !fin.hotel.note;
+
+    // Hotel-Beweisfotos rendern (fehlende Dateien werden sauber ausgeblendet)
+    if (dom.finaleGallery) {
+      dom.finaleGallery.innerHTML = "";
+      const photos = Array.isArray(fin.hotel.photos) ? fin.hotel.photos : [];
+      if (photos.length > 0) {
+        dom.finaleGallery.hidden = false;
+        photos.forEach((photo) => {
+          const figure = document.createElement("figure");
+          figure.className = "gallery-card";
+
+          const img = document.createElement("img");
+          img.src = photo.src;
+          img.alt = photo.caption || fin.hotel.name;
+          img.loading = "lazy";
+          img.addEventListener("error", () => {
+            figure.remove();
+            if (dom.finaleGallery.children.length === 0) {
+              dom.finaleGallery.hidden = true;
+            }
+          });
+
+          figure.appendChild(img);
+
+          if (photo.caption) {
+            const caption = document.createElement("figcaption");
+            caption.textContent = photo.caption;
+            figure.appendChild(caption);
+          }
+
+          dom.finaleGallery.appendChild(figure);
+        });
+      } else {
+        dom.finaleGallery.hidden = true;
+      }
+    }
 
     dom.finaleMessages.innerHTML = "";
     fin.messages.forEach((entry) => {
@@ -919,6 +957,7 @@
 
     dom.s3GotoFinaleBtn.addEventListener("click", () => {
       goToStep(4);
+      launchConfetti();
     });
     // Stepper-Navigation
     dom.stepButtons.forEach((btn) => {
@@ -945,7 +984,26 @@
       renderView();
     });
   }
+function launchConfetti() {
+    const colors = ["#f2ede2", "#3b82f6", "#e04f4f", "#e2a74a", "#34b37a"];
+    const layer = document.createElement("div");
+    layer.className = "confetti-layer";
 
+    for (let i = 0; i < 36; i += 1) {
+      const piece = document.createElement("span");
+      piece.className = "confetti-piece";
+      piece.style.left = `${Math.random() * 100}%`;
+      piece.style.backgroundColor = colors[i % colors.length];
+      piece.style.animationDelay = `${Math.random() * 0.45}s`;
+      piece.style.setProperty("--dur", `${1.8 + Math.random() * 1.1}s`);
+      piece.style.setProperty("--drift", `${(Math.random() - 0.5) * 140}px`);
+      piece.style.setProperty("--rot", `${360 + Math.random() * 540}deg`);
+      layer.appendChild(piece);
+    }
+
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), 3200);
+  }
   // =========================================================
   // INITIALISIERUNG
   // =========================================================

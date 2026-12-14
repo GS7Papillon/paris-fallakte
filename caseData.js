@@ -1,46 +1,43 @@
 const CASE_DATA = {
-  meta: {
+meta: {
     title: "Die drei ??? – Akte Paris",
     subtitle: "Sonderermittlung · Vertraulich",
-    caseNumber: "AKTE #1604",
+    caseNumber: "AKTE PARIS · ???",
   },
 
   login: {
     title: "Zugang zur Fallakte",
     intro:
-      "Willkommen im Hauptquartier. Gib die Akten-Nummer ein, um die versiegelten Ermittlungsunterlagen zu öffnen.",
-    placeholder: "z. B. 1604 oder AKTE-1604",
+      "Willkommen in der digitalen Zentrale. Gib den persönlichen Zugangscode aus dem Eil-Nachtrag ein, um die verschlüsselten Ermittlungsunterlagen zu öffnen.",
+    placeholder: "Zugangscode aus dem Brief eingeben …",
     buttonText: "Fallakte öffnen",
-    // Wird ebenfalls über normalizeCode() geprüft
-    acceptedCodes: ["1604", "akte1604", "paris"],
+    acceptedCodes: ["moreau1604"],
     errorMessage:
-      "Kein Treffer im Archiv. Prüfe die Akten-Nummer auf dem Umschlag noch einmal.",
+      "Kein Treffer im Archiv. Prüfe den Zugangscode im Brief noch einmal genau.",
   },
-
-  stations: {
-    station1: {
+stations: {
+  station1: {
       id: "station1",
       step: 1,
       navLabel: "1. Versteck",
-      title: "Station 1: Das physische Versteck",
+      title: "Station 1: Das Wohnungs-Versteck",
       story:
-        "Unser Auftraggeber hat eine erste Spur direkt in der Wohnung hinterlassen. Suche das Versteck und gib das gesuchte Lösungswort ein, um das sichergestellte Tonband freizuschalten.",
-      inputLabel: "Lösungswort aus dem Versteck",
-      inputPlaceholder: "Code oder Lösungswort eingeben …",
+        "Peter Shaw: „Puh, gut, dass du da bist! Ganz ehrlich: Mir läuft es immer noch eiskalt den Rücken runter, wenn ich an Madame Moreaus Salon und diese eigenmächtig umgehängten Gemälde denke. Justus meint natürlich, wir sollten den Spieß einfach umdrehen – und hat vorab ein kleines Beweisstück direkt in euren vier Wänden deponieren lassen. Such nach einem Kunstwerk an der Wand, das jeden übermüdeten Detektiv sofort wach macht – dort, wo der Duft von frischem Kaffee nie weit ist. Schau mal dahinter und tipp das Codewort hier ein!“",
+      inputLabel: "Freischaltcode vom Beweisstück",
+      inputPlaceholder: "Codewort vom Beweisstück eingeben …",
       submitText: "Spur prüfen",
-      // Umlaute, Groß-/Kleinschreibung, Leerzeichen und Bindestriche werden tolerant geprüft
-      acceptedCodes: ["gemaelde", "gemälde"],
+      acceptedCodes: ["koffein05", "koffein5"],
       errorMessages: [
-        "Fehlanzeige, Kollege – diese Spur führt ins Leere. Prüfe den Fund noch einmal.",
+        "Fehlanzeige, Kollege – diese Spur führt ins Leere. Prüfe den Zettel aus dem Versteck noch einmal.",
         "Negativ. Justus schüttelt den Kopf – stimmt die Schreibweise oder hast du etwas übersehen?",
-        "Das passt nicht zur Akte. Schau dir das Versteck noch einmal genau an.",
+        "Das passt nicht zur Akte. Schau dir das Beweisstück noch einmal genau an.",
       ],
       solvedMessage:
-        "Spur bestätigt! Der Code stimmt – das beschlagnahmte Tonband aus Station 2 liegt bereit.",
+        "Spur bestätigt! Der Code stimmt – das abgefangene Tonband aus Station 2 ist freigeschaltet.",
       hints: {
-        bob: "Recherchiere dort, wo man sonst nur hinschaut, aber selten dahinter – besonders im Wohnbereich auf Augenhöhe.",
+        bob: "Denk an die Gemälde in Madame Moreaus Salon – auch in eurer Wohnung hängt das Ziel an der Wand. Diesmal führt die Spur allerdings in den Raum, in dem morgens die Tassen klappern und schwarzes Gold gebrüht wird.",
         justus:
-          "Ein klassischer Fall von Betriebsblindheit: Schau direkt hinter das große Gemälde an der Wand. Dort findest du das gesuchte Wort.",
+          "Meine Deduktion lässt keinen Zweifel: Geh direkt in die Küche und sieh dir das Bild mit dem Espresso genauer an. Direkt hinter dem Rahmen findest du den Zettel mit dem Code.",
       },
     },
 
@@ -62,9 +59,9 @@ const CASE_DATA = {
 },
       continueButtonText: "Hinweise notiert – weiter zur Paris-Karte",
       hints: {
-        bob: "Achte beim Zuhören nicht nur auf die bekannten Sehenswürdigkeiten, sondern vor allem auf Himmelsrichtungen und Flussufer.",
+        bob: "Achte beim Zuhören vor allem auf das genannte Arrondissement, das Viertel an der Seine und die drei bekannten Fixpunkte.",
         justus:
-          "Notiere dir das Viertel südlich der Seine (5. Arrondissement) sowie die Nähe zu einer weltberühmten Kathedrale – das grenzt das Zielgebiet auf wenige Straßen ein.",
+          "Notiere dir: 5. Arrondissement (Quartier Latin), ganz nah an der Seine, im Schatten von Notre-Dame, Richtung Panthéon und nur wenige Schritte vom Square René Viviani entfernt.",
       },
     },
 
@@ -103,9 +100,9 @@ const CASE_DATA = {
         },
       },
       hints: {
-        bob: "Vergleiche deine Notizen aus dem Anrufbeantworter mit den Brücken rund um die Île de la Cité.",
+        bob: "Such dir auf der Paris-Karte zuerst das 5. Arrondissement auf der Südseite der Seine – das Quartier Latin. Ziehe in Gedanken ein kleines Dreieck zwischen dem Panthéon im Süden, der Kathedrale Notre-Dame auf der Insel und dem grünen Square René Viviani direkt am Südufer.",
         justus:
-          "Konzentriere dich direkt auf das Ufer gegenüber von Notre-Dame – dort liegt die gesuchte Adresse nur wenige Schritte vom Quai entfernt.",
+          "Zoome ganz nah an das südliche Seine-Ufer direkt gegenüber von Notre-Dame heran. Direkt östlich neben dem kleinen Park Square René Viviani liegt dein gesuchtes Einsatzquartier – setze dort deine Markierung.",
       },
     },
   },
@@ -143,7 +140,23 @@ const CASE_DATA = {
       dates: "16. – 18. April 2027",
       district: "5. Arrondissement · Quartier Latin",
       address: "10 Rue des Grands Degrés, 75005 Paris",
-      note: "Platzhalter für Slot 4: Hier folgen später eure Hotel-Fotos.",
+      note: "Frohe Weihnachten – dein Einsatz in Paris kann kommen!",
+      mapsUrl:
+        "https://www.google.com/maps/search/?api=1&query=Hotel+les+Degres+de+Notre+Dame+Paris",
+      photos: [
+        {
+          src: "./assets/images/hotel-1.jpg",
+          caption: "Einsatzquartier · Fassade im Quartier Latin",
+        },
+        {
+          src: "./assets/images/hotel-2.jpg",
+          caption: "Zimmer-Check · Kein Spuk, nur Pariser Charme",
+        },
+        {
+          src: "./assets/images/hotel-3.jpg",
+          caption: "Umgebung · Nur wenige Schritte bis Notre-Dame",
+        },
+      ],
       mapsUrl:
         "https://www.google.com/maps/search/?api=1&query=Hotel+les+Degres+de+Notre+Dame+Paris",
     },

@@ -1011,3 +1011,102 @@ body {
   color: var(--text-muted);
   text-align: center;
 }
+
+/* =========================================================
+   SLOT 4: FINALE-STEMPEL, BEWEISFOTO-GALERIE & KONFETTI
+   ========================================================= */
+#view-finale {
+  position: relative;
+  overflow: hidden;
+}
+
+.solved-stamp {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: rgba(52, 179, 122, 0.9);
+  border: 2px solid rgba(52, 179, 122, 0.75);
+  padding: 4px 8px;
+  border-radius: 4px;
+  transform: rotate(7deg);
+  pointer-events: none;
+  animation: stampDrop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes stampDrop {
+  from {
+    opacity: 0;
+    transform: scale(1.6) rotate(14deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(7deg);
+  }
+}
+
+.hotel-gallery {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.gallery-card {
+  margin: 0;
+  background: #10141b;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 8px 8px 10px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.gallery-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 5px;
+  background: #0b0d11;
+}
+
+.gallery-card figcaption {
+  margin-top: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Dezentes Drei-???-Konfetti beim Öffnen des Finales */
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0.95;
+  animation: confettiFall var(--dur, 2.2s) cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift, 0px), 102vh, 0) rotate(var(--rot, 540deg));
+    opacity: 0;
+  }
+}
